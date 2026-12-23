@@ -3,7 +3,7 @@ output "pocket_id_ipv4_address" {
 }
 
 output "traefik_ipv4_address" {
-  value = module.traefik.ingress_ipv4_address.veth0
+  value = module.traefik.container_ipv4_address.veth0
 }
 
 output "grafana_ipv4_address" {
