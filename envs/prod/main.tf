@@ -1,7 +1,7 @@
 resource "proxmox_virtual_environment_vm" "haos_vm" {
   name      = "homeassistant"
   node_name = "pve01"
-  tags      = [ "app", "prod", "terraform" ]
+  tags      = ["app", "prod", "terraform"]
 
   stop_on_destroy = true
 
@@ -84,7 +84,7 @@ resource "proxmox_virtual_environment_vm" "haos_vm" {
 resource "proxmox_virtual_environment_vm" "immich_vm" {
   name      = "immich"
   node_name = "pve01"
-  tags      = [ "app", "prod" ]
+  tags      = ["app", "prod"]
 
   clone {
     vm_id = proxmox_virtual_environment_vm.ubuntu_noble_cloud_image_template.id
@@ -123,6 +123,6 @@ resource "proxmox_virtual_environment_vm" "immich_vm" {
   }
 
   network_device {
-    bridge      = "vmbr0"
+    bridge = "vmbr0"
   }
 }
