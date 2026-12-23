@@ -8,6 +8,14 @@ terraform {
 }
 
 resource "proxmox_virtual_environment_container" "container" {
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes = [
+      initialization[0].user_account,
+      operating_system[0].template_file_id,
+    ]
+  }
+
   node_name    = var.node_name
   unprivileged = true
 
