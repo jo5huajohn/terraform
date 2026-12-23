@@ -69,9 +69,15 @@ resource "proxmox_virtual_environment_vm" "haos_vm" {
     device = "socket"
   }
 
-   usb {
-    host    = "1-14"
-    usb3    = true
+  # Matched by vendor:product ID, so they work in any USB port.
+  usb {
+    host = "1915:0000"
+    usb3 = true
+  }
+
+  usb {
+    host = "10c4:ea60"
+    usb3 = false
   }
 }
 
