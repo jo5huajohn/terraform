@@ -2,24 +2,28 @@ variable "acme_dns_cf_account_id" {
     description = "Cloudflare Account ID for ACME DNS plugin"
     type        = string
     sensitive   = true
+    ephemeral   = true
 }
 
 variable "acme_dns_cf_email" {
     description = "Email for ACME DNS plugin"
     type        = string
     sensitive   = true
+    ephemeral   = true
 }
 
 variable "acme_dns_cf_token" {
     description = "Cloudflare API token for ACME DNS plugin"
     type        = string
     sensitive   = true
+    ephemeral   = true
 }
 
 variable "acme_dns_cf_zone_id" {
     description = "Cloudflare Zone ID for ACME DNS plugin"
     type        = string
     sensitive   = true
+    ephemeral   = true
 }
 
 variable "time_zone" {
