@@ -9,52 +9,26 @@ resource "proxmox_acme_dns_plugin" "acme_cf" {
   }
 }
 
-resource "proxmox_virtual_environment_time" "pve01_time" {
-  node_name = "pve01"
+resource "proxmox_virtual_environment_time" "timezone" {
+  for_each = toset(["pve01", "valkyrie"])
+
+  node_name = each.key
   time_zone = var.time_zone
 }
 
-resource "system_file" "zpool_scrub_service" {
-  path    = "/etc/systemd/system/zpool-scrub.service"
-  mode    = 644
-  user    = "root"
-  group   = "root"
-  content = <<EOT
-[Unit]
-Description=ZFS Pool Scrub
-
-[Service]
-Type=oneshot
-ExecStart=/usr/sbin/zpool scrub pve1
-EOT
+module "journald_pve01" {
+  source    = "./modules/journald"
+  providers = { system = system.pve01 }
 }
 
-resource "system_file" "zpool_scrub_timer" {
-  path    = "/etc/systemd/system/zpool-scrub.timer"
-  mode    = 644
-  user    = "root"
-  group   = "root"
-  content = <<EOT
-[Unit]
-Description=Weekly ZFS Pool Scrub
-
-[Timer]
-OnCalendar=Sun *-*-* 02:00:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-EOT
+module "journald_valkyrie" {
+  source    = "./modules/journald"
+  providers = { system = system.valkyrie }
 }
 
-resource "system_systemd_unit" "zpool_scrub" {
-  name    = "zpool-scrub"
-  type    = "timer"
-  enabled = true
-  status  = "started"
+module "zpool_scrub_pve01" {
+  source    = "./modules/zpool-scrub"
+  providers = { system = system.pve01 }
 
-  depends_on = [
-    system_file.zpool_scrub_service,
-    system_file.zpool_scrub_timer
-  ]
+  pool = "pve1"
 }
