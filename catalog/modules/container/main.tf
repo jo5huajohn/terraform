@@ -65,6 +65,14 @@ resource "proxmox_virtual_environment_container" "container" {
     }
   }
 
+  dynamic "device_passthrough" {
+    for_each = var.device_passthrough
+    content {
+      path = device_passthrough.value
+      mode = "0660"
+    }
+  }
+
   network_interface {
     name = var.network_interface
   }

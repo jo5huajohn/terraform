@@ -82,3 +82,9 @@ variable "user_password" {
   sensitive   = true
   default     = null
 }
+
+variable "device_passthrough" {
+  description = "Host device paths to pass through to the container."
+  type        = list(string)
+  default     = []
+}
