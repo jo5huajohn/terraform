@@ -28,6 +28,12 @@ variable "time_zone" {
     sensitive   = true
 }
 
+variable "valkyrie_address" {
+    description = "Address of the Valkyrie node"
+    type        = string
+    sensitive   = true
+}
+
 variable "virtual_environment_address"  {
     description = "Address of the node"
     type        = string

@@ -9,9 +9,21 @@ provider "proxmox" {
 }
 
 provider "system" {
+  alias = "pve01"
+
   ssh {
     host = "${var.virtual_environment_address}"
     agent = true
     user = "root"
+  }
+}
+
+provider "system" {
+  alias = "valkyrie"
+
+  ssh {
+    host  = var.valkyrie_address
+    agent = true
+    user  = "root"
   }
 }
