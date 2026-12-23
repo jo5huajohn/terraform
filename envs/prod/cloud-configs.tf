@@ -8,4 +8,3 @@ resource "proxmox_virtual_environment_file" "cloud_config" {
     path = "./cloud-config.yml"
   }
 }
-
