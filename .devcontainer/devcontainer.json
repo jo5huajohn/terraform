@@ -3,7 +3,7 @@
 	"image": "mcr.microsoft.com/devcontainers/base:bookworm",
 
 	"features": {
-		"ghcr.io/devcontainers/features/python:1.8.1": {},
+		"ghcr.io/devcontainers/features/python:1.8.2": {},
 		"ghcr.io/devcontainers/features/terraform:1.5.1": {},
 		"ghcr.io/gvatsal60/dev-container-features/pre-commit:1": {}
 	},
