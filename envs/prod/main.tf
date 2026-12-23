@@ -100,7 +100,7 @@ resource "proxmox_virtual_environment_vm" "immich_vm" {
     interface    = "scsi1"
     iothread     = true
     discard      = "on"
-    size         = 128
+    size         = 256
   }
 
   initialization {
