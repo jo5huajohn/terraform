@@ -2,7 +2,7 @@ terraform {
   required_providers {
     proxmox = {
       source  = "bpg/proxmox"
-      version = "0.90.0"
+      version = ">= 0.127.0"
     }
   }
 }
@@ -18,6 +18,9 @@ resource "proxmox_virtual_environment_container" "container" {
 
   node_name    = var.node_name
   unprivileged = true
+
+  # Move the container instead of recreating it when node_name changes.
+  migrate = true
 
   tags = var.tags
 
@@ -75,6 +78,12 @@ resource "proxmox_virtual_environment_container" "container" {
 
   network_interface {
     name = var.network_interface
+  }
+
+  # The outputs need this interface's IPv4, not a Docker bridge or IPv6 address.
+  wait_for_ip {
+    ipv4       = true
+    interfaces = [var.network_interface]
   }
 
   operating_system {
