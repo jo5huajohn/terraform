@@ -51,8 +51,8 @@ variable "disk_storage" {
 }
 
 variable "image_id" {
-  description = "Disk image path."
-  type        = "string"
+  description = "ID of the image to create the OS disk from. Null only for an imported VM that already has one."
+  type        = string
 }
 
 variable "disk_interface" {
@@ -71,35 +71,76 @@ variable "network_bridge" {
   type        = string
 }
 
-variable "user_ssh_key_public" {
-  description = "Public SSH Key for container default user."
-  default     = null
-  type        = string
-  sensitive   = true
-  validation {
-    condition     = can(regex("(?i)PRIVATE", var.user_ssh_key_public)) == false
-    error_message = "Error: Private SSH Key."
-  }
-}
-
-variable "username" {
-  description = "Username of user in virtual machine."
-  type        = string
-  sensitive   = true
-  default     = null
-}
-
 variable "discard" {
-  description = "Whether to pass discard/trim requests to the underlying storage."
-  type        = bool
+  description = "Whether to pass discard/trim requests to the underlying storage (on or ignore)."
+  type        = string
+  default     = "on"
+
+  validation {
+    condition     = contains(["on", "ignore"], var.discard)
+    error_message = "discard must be \"on\" or \"ignore\"."
+  }
 }
 
 variable "disk_size" {
   description = "The disk size in gigabytes."
-  type        = string
+  type        = number
 }
 
 variable "ssd" {
   description = "Whether to use ssd for this disk drive."
   type        = bool
+}
+
+variable "os_type" {
+  description = "Guest OS type. Null leaves it unset."
+  type        = string
+  default     = "l26"
+}
+
+variable "pre_enrolled_keys" {
+  description = "Enroll the default Secure Boot keys."
+  type        = bool
+  default     = true
+}
+
+variable "user_data_file_id" {
+  description = "ID of a user data file already on Proxmox. Replaces cloud-config.yml, so it must create the aniseed user itself."
+  type        = string
+  default     = null
+}
+
+variable "meta_data_file_id" {
+  description = "ID of a metadata file already on Proxmox. Replaces the default, which sets the hostname to the VM name. An empty string means no metadata file."
+  type        = string
+  default     = null
+}
+
+variable "data_disks" {
+  description = "Extra disks, keyed by interface (e.g. scsi1). Size is in gigabytes."
+  type = map(object({
+    datastore_id = string
+    size         = number
+    iothread     = optional(bool, true)
+    discard      = optional(string, "on")
+    ssd          = optional(bool, false)
+  }))
+  default = {}
+}
+
+variable "pci_devices" {
+  description = "Host PCI devices to pass through, keyed by slot (e.g. hostpci0). Setting an ID may need root@pam."
+  type = map(object({
+    id     = string
+    pcie   = optional(bool, true)
+    rombar = optional(bool, true)
+    xvga   = optional(bool, false)
+  }))
+  default = {}
+}
+
+variable "serial_console" {
+  description = "Add a serial console."
+  type        = bool
+  default     = false
 }
