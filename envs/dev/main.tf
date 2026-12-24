@@ -1,180 +1,101 @@
-module "pocket-id" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "infra"]
-
-  disk_storage = "vms"
-
-  hostname          = "pocket-id"
-  network_interface = "veth0"
-
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
-}
-
-module "traefik" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "infra"]
-
-  disk_storage = "vms"
-
-  # Needed by Tailscale
-  device_passthrough = ["/dev/net/tun"]
-
-  hostname          = "traefik"
-  network_interface = "veth0"
-
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
-}
-
-module "grafana" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "infra"]
-
-  cores  = 1
-  memory = 1024
-
-  disk_storage = "vms"
-  disk_size    = 20
-
-  hostname          = "grafana"
-  network_interface = "veth0"
-
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
-}
-
-module "influxdb" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "infra"]
-
-  cores  = 2
-  memory = 2048
-
-  disk_storage = "vms"
-  disk_size    = 20
-
-  hostname          = "influxdb"
-  network_interface = "veth0"
-
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
-}
-
-module "mealie" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "app"]
-
-  memory = 4096
-
-  disk_storage = "vms"
-  disk_size    = 40
-
-  hostname          = "mealie"
-  network_interface = "veth0"
-
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
-}
-
-module "opencloud" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "app"]
-
-  cores  = 2
-  memory = 4096
-
-  disk_storage = "vms"
-
-  mountpoint = [
-    {
-      mp_volume = "pve1"
-      mp_size   = "128G"
-      mp_path   = "/mnt/opencloud"
-      mp_backup = true
+locals {
+  containers = {
+    pocket-id = {
+      tags      = ["dev", "infra"]
+      cores     = 1
+      memory    = 1024
+      disk_size = 20
     }
-  ]
 
-  hostname          = "opencloud"
-  network_interface = "veth0"
+    traefik = {
+      tags      = ["dev", "infra"]
+      cores     = 1
+      memory    = 1024
+      disk_size = 20
 
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
-}
-
-module "paperless_ngx" {
-  source = "../../catalog/modules/container"
-
-  node_name = "pve01"
-  tags      = ["dev", "app"]
-
-  cores  = 2
-  memory = 4096
-
-  disk_storage = "vms"
-
-  mountpoint = [
-    {
-      mp_volume = "pve1"
-      mp_size   = "64G"
-      mp_path   = "/mnt/paperless"
-      mp_backup = true
+      # Needed by Tailscale
+      device_passthrough = ["/dev/net/tun"]
     }
-  ]
 
-  hostname          = "paperless"
-  network_interface = "veth0"
+    grafana = {
+      tags      = ["dev", "infra"]
+      cores     = 1
+      memory    = 1024
+      disk_size = 20
+    }
 
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
+    influxdb = {
+      tags      = ["dev", "infra"]
+      cores     = 2
+      memory    = 2048
+      disk_size = 20
+    }
 
-  user_ssh_key_public = var.ssh_pub_key
-  user_password       = var.virtual_environment_user_account_password
+    mealie = {
+      tags      = ["dev", "app"]
+      cores     = 1
+      memory    = 4096
+      disk_size = 40
+    }
+
+    opencloud = {
+      tags      = ["dev", "app"]
+      cores     = 2
+      memory    = 4096
+      disk_size = 20
+
+      mountpoint = [
+        {
+          mp_volume = "pve1"
+          mp_size   = "128G"
+          mp_path   = "/mnt/opencloud"
+          mp_backup = true
+        }
+      ]
+    }
+
+    paperless = {
+      tags      = ["dev", "app"]
+      cores     = 2
+      memory    = 4096
+      disk_size = 20
+
+      mountpoint = [
+        {
+          mp_volume = "pve1"
+          mp_size   = "64G"
+          mp_path   = "/mnt/paperless"
+          mp_backup = true
+        }
+      ]
+    }
+
+    actual = {
+      tags      = ["dev", "app"]
+      cores     = 1
+      memory    = 512
+      disk_size = 40
+    }
+  }
 }
 
-module "actual_budget" {
-  source = "../../catalog/modules/container"
+module "container" {
+  source   = "../../catalog/modules/container"
+  for_each = local.containers
 
   node_name = "pve01"
-  tags      = ["dev", "app"]
+  hostname  = each.key
+  tags      = each.value.tags
 
-  cores  = 1
-  memory = 512
+  cores  = each.value.cores
+  memory = each.value.memory
 
   disk_storage = "vms"
-  disk_size    = 40
+  disk_size    = each.value.disk_size
 
-  hostname          = "actual"
+  mountpoint         = try(each.value.mountpoint, [])
+  device_passthrough = try(each.value.device_passthrough, [])
+
   network_interface = "veth0"
 
   os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"

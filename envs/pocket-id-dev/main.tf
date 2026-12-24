@@ -1,176 +1,138 @@
-resource "pocketid_group" "admin" {
-  name          = "admin"
-  friendly_name = "Administrators"
+locals {
+  groups = {
+    admin = {
+      friendly_name = "Administrators"
+      custom_claims = {
+        opencloudRoles = "admin"
+        immichRole     = "admin"
+      }
+    }
 
-  custom_claims = {
-    opencloudRoles = "admin",
-    immichRole     = "admin"
+    users = {
+      friendly_name = "Users"
+      custom_claims = {
+        opencloudRoles = "user"
+        immichRole     = "user"
+      }
+    }
+
+    opencloud_spaceadmins = {
+      friendly_name = "Opencloud Space Admins"
+      custom_claims = {
+        opencloudRoles = "opencloudSpaceAdmin"
+      }
+    }
+
+    opencloud_guests = {
+      friendly_name = "Opencloud Guests"
+      custom_claims = {
+        opencloudRoles = "opencloudGuest"
+      }
+    }
+  }
+
+  default_groups   = ["admin", "users"]
+  opencloud_groups = ["admin", "users", "opencloud_spaceadmins", "opencloud_guests"]
+
+  clients = {
+    actual_budget = {
+      name       = "Actual Budget"
+      launch_url = "https://budget.dev.lab42.me/login"
+      callback_urls = [
+        "https://budget.dev.lab42.me/openid/callback",
+      ]
+    }
+
+    immich = {
+      name       = "Immich"
+      launch_url = "https://immich.dev.lab42.me/login"
+      callback_urls = [
+        "https://immich.dev.lab42.me/auth/login",
+        "https://immich.dev.lab42.me/user-settings",
+        "app.immich:///oauth-callback",
+      ]
+    }
+
+    mealie = {
+      name       = "Mealie"
+      launch_url = "https://mealie.dev.lab42.me/login"
+      callback_urls = [
+        "https://mealie.dev.lab42.me",
+        "https://mealie.dev.lab42.me/login",
+        "https://mealie.dev.lab42.me/login?direct=1",
+      ]
+    }
+
+    opencloud = {
+      name       = "OpenCloud"
+      client_id  = "web"
+      is_public  = true
+      groups     = local.opencloud_groups
+      launch_url = "https://opencloud.dev.lab42.me"
+      callback_urls = [
+        "https://opencloud.dev.lab42.me/",
+        "https://opencloud.dev.lab42.me/oidc-callback.html",
+        "https://opencloud.dev.lab42.me/oidc-silent-redirect.html",
+      ]
+      logout_callback_urls = [
+        "https://opencloud.dev.lab42.me/",
+      ]
+    }
+
+    opencloud_android = {
+      name       = "OpenCloud Android"
+      client_id  = "OpenCloudAndroid"
+      is_public  = true
+      groups     = local.opencloud_groups
+      launch_url = "https://opencloud.dev.lab42.me"
+      callback_urls = [
+        "oc://android.opencloud.eu",
+      ]
+    }
+
+    opencloud_ios = {
+      name       = "OpenCloud iOS"
+      client_id  = "OpenCloudIOS"
+      is_public  = true
+      groups     = local.opencloud_groups
+      launch_url = "https://opencloud.dev.lab42.me"
+      callback_urls = [
+        "oc://ios.opencloud.eu",
+      ]
+    }
+
+    paperless_ngx = {
+      name       = "Paperless-ngx"
+      launch_url = "https://paperless.dev.lab42.me"
+      callback_urls = [
+        "https://paperless.dev.lab42.me/accounts/oidc/pocket-id/login/callback/",
+      ]
+    }
   }
 }
 
-resource "pocketid_group" "users" {
-  name          = "users"
-  friendly_name = "Users"
+resource "pocketid_group" "this" {
+  for_each = local.groups
 
-  custom_claims = {
-    opencloudRoles = "user",
-    immichRole     = "user"
-  }
+  name          = each.key
+  friendly_name = each.value.friendly_name
+  custom_claims = each.value.custom_claims
 }
 
-resource "pocketid_group" "opencloud_spaceadmins" {
-  name          = "opencloud_spaceadmins"
-  friendly_name = "Opencloud Space Admins"
+resource "pocketid_client" "this" {
+  for_each = local.clients
 
-  custom_claims = {
-    opencloudRoles = "opencloudSpaceAdmin"
-  }
-}
+  name      = each.value.name
+  client_id = try(each.value.client_id, null)
 
-resource "pocketid_group" "opencloud_guests" {
-  name          = "opencloud_guests"
-  friendly_name = "Opencloud Guests"
+  callback_urls        = each.value.callback_urls
+  logout_callback_urls = try(each.value.logout_callback_urls, null)
+  launch_url           = each.value.launch_url
 
-  custom_claims = {
-    opencloudRoles = "opencloudGuest"
-  }
-}
-
-resource "pocketid_client" "actual_budget_app" {
-  name = "Actual Budget"
-
-  callback_urls = [
-    "https://budget.dev.lab42.me/openid/callback",
-  ]
-
-  is_public    = false
+  is_public    = try(each.value.is_public, false)
   pkce_enabled = true
-  launch_url   = "https://budget.dev.lab42.me/login"
 
   allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id
-  ]
-}
-
-resource "pocketid_client" "immich_app" {
-  name = "Immich"
-
-  callback_urls = [
-    "https://immich.dev.lab42.me/auth/login",
-    "https://immich.dev.lab42.me/user-settings",
-    "app.immich:///oauth-callback"
-  ]
-
-  is_public    = false
-  pkce_enabled = true
-  launch_url   = "https://immich.dev.lab42.me/login"
-
-  allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id
-  ]
-
-
-}
-
-resource "pocketid_client" "mealie_app" {
-  name = "Mealie"
-
-  callback_urls = [
-    "https://mealie.dev.lab42.me",
-    "https://mealie.dev.lab42.me/login",
-    "https://mealie.dev.lab42.me/login?direct=1",
-  ]
-
-  is_public    = false
-  pkce_enabled = true
-  launch_url   = "https://mealie.dev.lab42.me/login"
-
-  allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id
-  ]
-}
-
-resource "pocketid_client" "opencloud_app" {
-  name      = "OpenCloud"
-  client_id = "web"
-
-  callback_urls = [
-    "https://opencloud.dev.lab42.me/",
-    "https://opencloud.dev.lab42.me/oidc-callback.html",
-    "https://opencloud.dev.lab42.me/oidc-silent-redirect.html",
-  ]
-
-  is_public    = true
-  pkce_enabled = true
-  launch_url   = "https://opencloud.dev.lab42.me"
-  logout_callback_urls = [
-    "https://opencloud.dev.lab42.me/"
-  ]
-
-  allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id,
-    pocketid_group.opencloud_spaceadmins.id,
-    pocketid_group.opencloud_guests.id
-  ]
-}
-
-resource "pocketid_client" "opencloud_android_app" {
-  name      = "OpenCloud Android"
-  client_id = "OpenCloudAndroid"
-
-  callback_urls = [
-    "oc://android.opencloud.eu",
-  ]
-
-  is_public    = true
-  pkce_enabled = true
-  launch_url   = "https://opencloud.dev.lab42.me"
-
-  allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id,
-    pocketid_group.opencloud_spaceadmins.id,
-    pocketid_group.opencloud_guests.id
-  ]
-}
-
-resource "pocketid_client" "opencloud_ios_app" {
-  name      = "OpenCloud iOS"
-  client_id = "OpenCloudIOS"
-
-  callback_urls = [
-    "oc://ios.opencloud.eu",
-  ]
-
-  is_public    = true
-  pkce_enabled = true
-  launch_url   = "https://opencloud.dev.lab42.me"
-
-  allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id,
-    pocketid_group.opencloud_spaceadmins.id,
-    pocketid_group.opencloud_guests.id
-  ]
-}
-
-resource "pocketid_client" "paperless_ngx_app" {
-  name = "Paperless-ngx"
-
-  callback_urls = [
-    "https://paperless.dev.lab42.me/accounts/oidc/pocket-id/login/callback/",
-  ]
-
-  is_public    = false
-  pkce_enabled = true
-  launch_url   = "https://paperless.dev.lab42.me"
-
-  allowed_user_groups = [
-    pocketid_group.admin.id,
-    pocketid_group.users.id
+    for group in try(each.value.groups, local.default_groups) : pocketid_group.this[group].id
   ]
 }
