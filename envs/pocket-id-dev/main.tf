@@ -4,7 +4,7 @@ resource "pocketid_group" "admin" {
 
   custom_claims = {
     opencloudRoles = "admin",
-    immichRole = "admin"
+    immichRole     = "admin"
   }
 }
 
@@ -14,12 +14,12 @@ resource "pocketid_group" "users" {
 
   custom_claims = {
     opencloudRoles = "user",
-    immichRole = "user"
+    immichRole     = "user"
   }
 }
 
 resource "pocketid_group" "opencloud_spaceadmins" {
-  name  = "opencloud_spaceadmins"
+  name          = "opencloud_spaceadmins"
   friendly_name = "Opencloud Space Admins"
 
   custom_claims = {
@@ -28,7 +28,7 @@ resource "pocketid_group" "opencloud_spaceadmins" {
 }
 
 resource "pocketid_group" "opencloud_guests" {
-  name  = "opencloud_guests"
+  name          = "opencloud_guests"
   friendly_name = "Opencloud Guests"
 
   custom_claims = {
@@ -43,9 +43,9 @@ resource "pocketid_client" "actual_budget_app" {
     "https://budget.dev.lab42.me/openid/callback",
   ]
 
-  is_public                 = false
-  pkce_enabled              = true
-  launch_url = "https://budget.dev.lab42.me/login"
+  is_public    = false
+  pkce_enabled = true
+  launch_url   = "https://budget.dev.lab42.me/login"
 
   allowed_user_groups = [
     pocketid_group.admin.id,
@@ -62,9 +62,9 @@ resource "pocketid_client" "immich_app" {
     "app.immich:///oauth-callback"
   ]
 
-  is_public                 = false
-  pkce_enabled              = true
-  launch_url = "https://immich.dev.lab42.me/login"
+  is_public    = false
+  pkce_enabled = true
+  launch_url   = "https://immich.dev.lab42.me/login"
 
   allowed_user_groups = [
     pocketid_group.admin.id,
@@ -83,9 +83,9 @@ resource "pocketid_client" "mealie_app" {
     "https://mealie.dev.lab42.me/login?direct=1",
   ]
 
-  is_public                 = false
-  pkce_enabled              = true
-  launch_url = "https://mealie.dev.lab42.me/login"
+  is_public    = false
+  pkce_enabled = true
+  launch_url   = "https://mealie.dev.lab42.me/login"
 
   allowed_user_groups = [
     pocketid_group.admin.id,
@@ -103,9 +103,9 @@ resource "pocketid_client" "opencloud_app" {
     "https://opencloud.dev.lab42.me/oidc-silent-redirect.html",
   ]
 
-  is_public                 = true
-  pkce_enabled              = true
-  launch_url = "https://opencloud.dev.lab42.me"
+  is_public    = true
+  pkce_enabled = true
+  launch_url   = "https://opencloud.dev.lab42.me"
   logout_callback_urls = [
     "https://opencloud.dev.lab42.me/"
   ]
@@ -126,9 +126,9 @@ resource "pocketid_client" "opencloud_android_app" {
     "oc://android.opencloud.eu",
   ]
 
-  is_public                 = true
-  pkce_enabled              = true
-  launch_url = "https://opencloud.dev.lab42.me"
+  is_public    = true
+  pkce_enabled = true
+  launch_url   = "https://opencloud.dev.lab42.me"
 
   allowed_user_groups = [
     pocketid_group.admin.id,
@@ -146,9 +146,9 @@ resource "pocketid_client" "opencloud_ios_app" {
     "oc://ios.opencloud.eu",
   ]
 
-  is_public                 = true
-  pkce_enabled              = true
-  launch_url = "https://opencloud.dev.lab42.me"
+  is_public    = true
+  pkce_enabled = true
+  launch_url   = "https://opencloud.dev.lab42.me"
 
   allowed_user_groups = [
     pocketid_group.admin.id,
@@ -165,9 +165,9 @@ resource "pocketid_client" "paperless_ngx_app" {
     "https://paperless.dev.lab42.me/accounts/oidc/pocket-id/login/callback/",
   ]
 
-  is_public                 = false
-  pkce_enabled              = true
-  launch_url = "https://paperless.dev.lab42.me"
+  is_public    = false
+  pkce_enabled = true
+  launch_url   = "https://paperless.dev.lab42.me"
 
   allowed_user_groups = [
     pocketid_group.admin.id,

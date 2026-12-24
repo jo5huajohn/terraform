@@ -2,7 +2,7 @@ module "pocket-id" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev", "infra" ]
+  tags      = ["dev", "infra"]
 
   disk_storage = "vms"
 
@@ -41,13 +41,13 @@ module "grafana" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev" , "infra" ]
+  tags      = ["dev", "infra"]
 
   cores  = 1
   memory = 1024
 
   disk_storage = "vms"
-  disk_size = 20
+  disk_size    = 20
 
   hostname          = "grafana"
   network_interface = "veth0"
@@ -63,13 +63,13 @@ module "influxdb" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev" , "infra" ]
+  tags      = ["dev", "infra"]
 
   cores  = 2
   memory = 2048
 
   disk_storage = "vms"
-  disk_size = 20
+  disk_size    = 20
 
   hostname          = "influxdb"
   network_interface = "veth0"
@@ -85,7 +85,7 @@ module "mealie" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev", "app" ]
+  tags      = ["dev", "app"]
 
   memory = 4096
 
@@ -106,7 +106,7 @@ module "opencloud" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev", "app" ]
+  tags      = ["dev", "app"]
 
   cores  = 2
   memory = 4096
@@ -136,7 +136,7 @@ module "paperless_ngx" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev", "app" ]
+  tags      = ["dev", "app"]
 
   cores  = 2
   memory = 4096
@@ -166,13 +166,13 @@ module "actual_budget" {
   source = "../../catalog/modules/container"
 
   node_name = "pve01"
-  tags      = [ "dev" , "app" ]
+  tags      = ["dev", "app"]
 
   cores  = 1
   memory = 512
 
   disk_storage = "vms"
-  disk_size = 40
+  disk_size    = 40
 
   hostname          = "actual"
   network_interface = "veth0"

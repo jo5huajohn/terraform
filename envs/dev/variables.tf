@@ -1,16 +1,16 @@
-variable "virtual_environment_address"  {
+variable "virtual_environment_address" {
   description = "Address of the node"
   type        = string
 }
 
 variable "virtual_environment_api_token" {
-  type        = string
-  sensitive   = true
+  type      = string
+  sensitive = true
 }
 
 variable "virtual_environment_vm_username" {
-  type        = string
-  sensitive   = true
+  type      = string
+  sensitive = true
 }
 variable "virtual_environment_user_account_password" {
   description = "Password of user in virtual environment"
