@@ -79,6 +79,11 @@ resource "proxmox_virtual_environment_vm" "haos_vm" {
     host = "10c4:ea60"
     usb3 = false
   }
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [initialization[0].user_account]
+  }
 }
 
 resource "proxmox_virtual_environment_vm" "immich_vm" {
@@ -124,5 +129,15 @@ resource "proxmox_virtual_environment_vm" "immich_vm" {
 
   network_device {
     bridge = "vmbr0"
+  }
+
+  lifecycle {
+    prevent_destroy = true
+
+    # Only used at creation; a new template or cloud-config must not rebuild it.
+    ignore_changes = [
+      clone,
+      initialization[0].user_data_file_id,
+    ]
   }
 }
