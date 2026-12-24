@@ -76,6 +76,18 @@ resource "proxmox_virtual_environment_vm" "vm" {
     ssd          = var.ssd
   }
 
+  dynamic "disk" {
+    for_each = var.data_disks
+    content {
+      interface    = disk.key
+      datastore_id = disk.value.datastore_id
+      size         = disk.value.size
+      iothread     = disk.value.iothread
+      discard      = disk.value.discard
+      ssd          = disk.value.ssd
+    }
+  }
+
   efi_disk {
     datastore_id      = var.disk_storage
     type              = "4m"
@@ -102,8 +114,26 @@ resource "proxmox_virtual_environment_vm" "vm" {
     dedicated = var.memory
   }
 
+  dynamic "hostpci" {
+    for_each = var.pci_devices
+    content {
+      device = hostpci.key
+      id     = hostpci.value.id
+      pcie   = hostpci.value.pcie
+      rombar = hostpci.value.rombar
+      xvga   = hostpci.value.xvga
+    }
+  }
+
   network_device {
     bridge = var.network_bridge
+  }
+
+  dynamic "serial_device" {
+    for_each = var.serial_console ? [1] : []
+    content {
+      device = "socket"
+    }
   }
 
   dynamic "operating_system" {

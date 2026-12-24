@@ -51,7 +51,7 @@ variable "disk_storage" {
 }
 
 variable "image_id" {
-  description = "Disk image path."
+  description = "ID of the image to create the OS disk from. Null only for an imported VM that already has one."
   type        = string
 }
 
@@ -111,7 +111,36 @@ variable "user_data_file_id" {
 }
 
 variable "meta_data_file_id" {
-  description = "ID of a metadata file already on Proxmox. Replaces the default, which sets the hostname to the VM name."
+  description = "ID of a metadata file already on Proxmox. Replaces the default, which sets the hostname to the VM name. An empty string means no metadata file."
   type        = string
   default     = null
+}
+
+variable "data_disks" {
+  description = "Extra disks, keyed by interface (e.g. scsi1). Size is in gigabytes."
+  type = map(object({
+    datastore_id = string
+    size         = number
+    iothread     = optional(bool, true)
+    discard      = optional(string, "on")
+    ssd          = optional(bool, false)
+  }))
+  default = {}
+}
+
+variable "pci_devices" {
+  description = "Host PCI devices to pass through, keyed by slot (e.g. hostpci0). Setting an ID may need root@pam."
+  type = map(object({
+    id     = string
+    pcie   = optional(bool, true)
+    rombar = optional(bool, true)
+    xvga   = optional(bool, false)
+  }))
+  default = {}
+}
+
+variable "serial_console" {
+  description = "Add a serial console."
+  type        = bool
+  default     = false
 }
