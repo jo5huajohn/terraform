@@ -1,7 +1,7 @@
 resource "proxmox_virtual_environment_vm" "vault_vm" {
   name      = "vault"
   node_name = "pve01"
-  tags      = [ "infra", "bootstrap", "terraform" ]
+  tags      = ["infra", "bootstrap", "terraform"]
 
   stop_on_destroy = true
 

@@ -12,9 +12,9 @@ provider "system" {
   alias = "pve01"
 
   ssh {
-    host = "${var.virtual_environment_address}"
+    host  = var.virtual_environment_address
     agent = true
-    user = "root"
+    user  = "root"
   }
 }
 
