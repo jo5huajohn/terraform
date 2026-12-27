@@ -141,3 +141,30 @@ resource "proxmox_virtual_environment_vm" "immich_vm" {
     ]
   }
 }
+
+module "calibre" {
+  source = "../../catalog/modules/container"
+
+  node_name = "pve01"
+  hostname  = "calibre"
+  tags      = ["app", "prod"]
+
+  memory = 4096
+
+  mountpoint = [
+    {
+      mp_volume = "pve1"
+      mp_size   = "64G"
+      mp_path   = "/mnt/calibre"
+      mp_backup = true
+    }
+  ]
+
+  network_interface = "veth0"
+
+  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
+  os_type        = "debian"
+
+  user_ssh_key_public = var.ssh_pub_key
+  user_password       = var.virtual_environment_user_account_password
+}
