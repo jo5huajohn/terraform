@@ -10,3 +10,17 @@ updates:
    directory: "/"
    schedule:
      interval: weekly
+
+ - package-ecosystem: "terraform"
+   directories:
+     - "/envs/*"
+   schedule:
+     interval: weekly
+   groups:
+     providers:
+       patterns: ["*"]
+
+ - package-ecosystem: "github-actions"
+   directory: "/"
+   schedule:
+     interval: weekly
