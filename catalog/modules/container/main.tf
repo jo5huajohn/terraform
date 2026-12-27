@@ -7,6 +7,13 @@ terraform {
   }
 }
 
+data "proxmox_file" "os_template" {
+  content_type = "vztmpl"
+  datastore_id = "local"
+  file_name    = var.os_template_file_name
+  node_name    = var.node_name
+}
+
 resource "proxmox_virtual_environment_container" "container" {
   lifecycle {
     prevent_destroy = true
@@ -87,7 +94,7 @@ resource "proxmox_virtual_environment_container" "container" {
   }
 
   operating_system {
-    template_file_id = var.os_template_id
+    template_file_id = data.proxmox_file.os_template.id
     type             = var.os_type
   }
 
