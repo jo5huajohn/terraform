@@ -1,3 +1,28 @@
+locals {
+  apps = {
+    calibre = {
+      node_name = "pve01"
+      tags      = ["app", "prod"]
+      memory    = 4096
+
+      mountpoint = [
+        {
+          mp_volume = "pve1"
+          mp_size   = "64G"
+          mp_path   = "/mnt/calibre"
+          mp_backup = true
+        }
+      ]
+
+    }
+
+    caldav = {
+      node_name = "valkyrie"
+      tags      = ["app", "prod"]
+    }
+  }
+}
+
 resource "proxmox_virtual_environment_vm" "haos_vm" {
   name      = "homeassistant"
   node_name = "pve01"
@@ -142,29 +167,15 @@ resource "proxmox_virtual_environment_vm" "immich_vm" {
   }
 }
 
-module "calibre" {
-  source = "../../catalog/modules/container"
+module "container_app" {
+  source   = "../../catalog/modules/container"
+  for_each = local.apps
 
-  node_name = "pve01"
-  hostname  = "calibre"
-  tags      = ["app", "prod"]
-
-  memory = 4096
-
-  mountpoint = [
-    {
-      mp_volume = "pve1"
-      mp_size   = "64G"
-      mp_path   = "/mnt/calibre"
-      mp_backup = true
-    }
-  ]
-
-  network_interface = "veth0"
-
-  os_template_id = "local:vztmpl/debian-13-standard_13.1-2_amd64.tar.zst"
-  os_type        = "debian"
-
+  node_name           = each.value.node_name
+  hostname            = each.key
+  tags                = each.value.tags
+  memory              = try(each.value.memory, null)
+  mountpoint          = try(each.value.mountpoint, [])
   user_ssh_key_public = var.ssh_pub_key
   user_password       = var.virtual_environment_user_account_password
 }

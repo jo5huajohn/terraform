@@ -31,6 +31,7 @@ variable "memory" {
   description = "Amount of dedicated memory in MiB."
   type        = number
   default     = 1024
+  nullable    = false
 }
 
 variable "disk_storage" {
@@ -53,16 +54,19 @@ variable "hostname" {
 variable "network_interface" {
   description = "Name of the network interface of the container."
   type        = string
+  default     = "veth0"
 }
 
-variable "os_template_id" {
-  description = "The path to the container OS template file."
+variable "os_template_file_name" {
+  description = "The Proxmox OS template filename available on the container node."
   type        = string
+  default     = "debian-13-standard_13.6-1_amd64.tar.zst"
 }
 
 variable "os_type" {
   description = "The distribution of the container template."
   type        = string
+  default     = "debian"
 }
 
 variable "user_ssh_key_public" {
